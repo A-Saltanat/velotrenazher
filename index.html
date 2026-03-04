@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Велотренажёр‑генератор</title>
+<style>
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;   /* ✅ ВОТ ПРАВИЛЬНО */
+    height: 60px;
+    background: #1E3A8A;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.header-container {
+    max-width: 1200px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    flex-wrap: wrap; /* позволяет меню переноситься при необходимости */
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.logo-link {
+    display: flex;
+    align-items: center;
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.logo-link:hover h1 {
+    color: #93C5FD;
+}
+
+.logo-link:hover img {
+    transform: scale(1.05);
+}
+
+/* Логотип и текст адаптивно уменьшаются */
+.logo {
+    width: clamp(40px, 4vw, 50px); /* размер картинки адаптируется */
+    height: auto;
+    margin-right: 0.5rem;
+    object-fit: contain;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(16px, 2.5vw, 22px); /* адаптивный размер текста логотипа */
+    flex-shrink: 0;
+}
+
+/* Меню */
+nav {
+    display: flex;
+    flex-wrap: nowrap;        /* всё в одну линию */
+    gap: 14px;
+    overflow-x: auto;         /* горизонтальный скролл */
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch; /* плавный скролл на телефоне */
+}
+
+nav a {
+    font-weight: bold;
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.3s;
+    
+    font-size: 15px;          /* 🔒 ФИКСИРОВАННЫЙ размер */
+    line-height: 1;
+    padding: 6px 4px;         /* кликабельно на телефоне */
+    
+    flex-shrink: 0;           /* ссылки не сжимаются */
+}
+
+nav a:hover {
+    color: #93C5FD;
+}
+
+/* Стиль скролла для меню */
+.header-container::-webkit-scrollbar {
+    height: 4px; /* можно убрать, это для красоты */
+}
+
+.header-container::-webkit-scrollbar-thumb {
+    background-color: #93C5FD;
+    border-radius: 5px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-container {
+        justify-content: space-between;
+    }
+    nav {
+        gap: 5px;
+    }
+}
+/* Sections */
+.page-section {
+    display: none;
+    padding: 140px 0 60px 0;
+    flex: 1;
+}
+.page-section.active { display: block; }
+
+/* --- Главная секция --- */
+.home-block {
+    padding: 80px 20px;
+    max-width: 1100px;
+    margin: 0 auto 40px auto;
+    border-radius: 15px;
+    color: #fff;
+    text-align: left;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+.home-block h2 { font-size: 32px; margin-bottom: 15px; font-weight: bold; }
+.home-block p { font-size: 18px; line-height: 1.6; margin-bottom: 20px; }
+.home-block button {
+    background: #93C5FD;
+    color: #1E3A8A;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.home-block button:hover { background-color: #BFDBFE; transform: scale(1.05); }
+
+/* Фоны для блоков */
+.block1 { background-color: #1E3A8A; } 
+.block2 { background-color: #2563EB; } 
+.block3 { background-color: #3B82F6; } 
+.block4 { background-color: #60A5FA; } 
+.block5 { background-color: #93C5FD; color: #1E3A8A; } 
+
+/* Features & Gallery */
+.features, .gallery { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+.feature { flex: 1 1 250px; background: #DBEAFE; border-radius: 10px; padding: 20px; text-align: center; transition: transform 0.3s, box-shadow 0.3s; }
+.feature:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); }
+.feature h4 { color: #1E3A8A; margin-bottom: 15px; }
+.feature p { color: #333; }
+.gallery img { width: 100%; max-width: 300px; border-radius: 10px; transition: transform 0.3s, box-shadow 0.3s; }
+.gallery img:hover { transform: scale(1.05); box-shadow: 0 6px 12px rgba(0,0,0,0.2); }
+
+/* Footer */
+footer { background: #1E3A8A; color: #fff; text-align: center; padding: 30px 20px; flex-shrink: 0; }
+
+@media (max-width: 768px){
+    .page-section { padding-top: 180px; }
+}
+/* --- Секция about --- */
+#about h3 {
+    font-size: 28px; /* чуть больше заголовки */
+    margin-bottom: 20px;
+    color: #1E3A8A;
+}
+
+#about p {
+    font-size: 17px; /* чуть крупнее текст */
+    line-height: 1.8;
+    margin-bottom: 25px; /* увеличенный интервал после абзацев */
+}
+
+.table-container {
+    margin: 30px 0; /* увеличенный отступ сверху и снизу таблицы */
+}
+
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px; /* увеличенный промежуток между блоками */
+    margin-top: 30px; /* отступ сверху */
+}
+
+.feature h4 {
+    font-size: 20px; /* чуть больше заголовки внутри блоков */
+    margin-bottom: 15px;
+}
+
+.feature p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+/* Стили для таблицы преимуществ */
+.table-container table {
+    width: 80%; /* ширина таблицы */
+    margin: 30px auto; /* по центру с отступами сверху и снизу */
+    border-collapse: collapse;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    overflow: hidden; /* чтобы скругление работало */
+    font-size: 16px;
+    text-align: center;
+}
+
+.table-container th {
+    background-color: #1E3A8A; /* темно-синий */
+    color: #fff;
+    padding: 15px;
+    font-size: 18px;
+}
+
+.table-container td {
+    padding: 12px;
+}
+
+/* Чередование цветов строк */
+.table-container tr:nth-child(even) td {
+    background-color: #DBEAFE; /* светло-голубой */
+}
+
+.table-container tr:nth-child(odd) td {
+    background-color: #BFDBFE; /* голубой */
+}
+
+/* Убираем границы между ячейками для плавного вида */
+.table-container td, .table-container th {
+    border: none;
+}
+/* Сделаем все изображения одинакового размера и hover эффект */
+.journey-img {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.journey-img:hover {
+    transform: scale(1.05);
+}
+/* Адаптивная таблица */
+.table-container {
+    overflow-x: auto; /* горизонтальный скролл при необходимости */
+    width: 100%;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* чтобы колонки подстраивались */
+}
+
+.table-container td {
+    padding: 20px;
+    vertical-align: middle;
+    text-align: center;
+    font-size: clamp(14px, 1.2vw, 25px); /* текст уменьшается на маленьких экранах */
+}
+
+.table-container h2 {
+    font-size: clamp(18px, 2vw, 32px);
+    color: #2563EB;
+    margin-bottom: 12px;
+}
+
+/* Адаптивные картинки */
+.img-wrapper {
+    overflow: hidden;
+    border-radius: 14px;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.img-wrapper img {
+    width: 100%;  /* картинка растягивается под ячейку */
+    height: auto;
+    transition: transform 0.4s;
+}
+
+.img-wrapper img:hover {
+    transform: scale(1.08);
+}
+
+/* Медиазапрос для очень маленьких экранов */
+@media (max-width: 480px) {
+    .table-container td {
+        padding: 10px;
+    }
+}
+.hero {
+    background-image: url('images/112.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #fff;
+
+    width: 100%;
+    min-height: 250px;          /* не фиксируем жестко */
+    padding: clamp(80px, 10vw, 120px) 20px 60px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    box-sizing: border-box;
+}
+
+/* Заголовок */
+.hero h1 {
+    font-size: clamp(26px, 6vw, 48px); /* адаптивный размер */
+    line-height: 1.2;
+    margin: 0 0 12px 0;
+}
+
+/* Подзаголовок */
+.hero p {
+    font-size: clamp(14px, 3.5vw, 18px);
+    max-width: 600px;
+}
+
+/* Доп. улучшение для телефонов */
+@media (max-width: 480px) {
+    .hero {
+        text-align: left;
+        padding-top: 90px;
+    }
+}
+.price-section {
+    background-image: url('images/10.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #fff;
+
+    width: 100%;
+    padding: clamp(70px, 10vw, 120px) 20px;
+
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.price-content {
+    max-width: 1100px;
+    width: 100%;
+}
+
+/* Заголовок */
+.price-content h2 {
+    font-size: clamp(22px, 4vw, 32px);
+    margin-bottom: 15px;
+}
+
+/* Текст */
+.price-content p {
+    font-size: clamp(14px, 3.5vw, 18px);
+    line-height: 1.7;
+    max-width: 700px;
+}
+
+/* Таблица */
+.price-table-wrapper {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+}
+
+.price-table-wrapper table {
+    width: 100%;
+    max-width: 600px;
+    border-collapse: collapse;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.45); /* читаемость на фоне */
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.price-table-wrapper td {
+    padding: clamp(12px, 3vw, 20px);
+    font-size: clamp(14px, 3vw, 18px);
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+/* Телефон */
+@media (max-width: 600px) {
+    .price-table-wrapper table tr {
+        display: flex;
+        flex-direction: column;
+    }
+}
+.growth-section {
+    background-color: #FFFFFF;
+    color: #1E3A8A;
+    padding: clamp(60px, 8vw, 80px) 20px;
+
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 5vw, 40px);
+    flex-wrap: wrap;
+
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Фото */
+.growth-images {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.growth-images img {
+    width: clamp(60px, 15vw, 90px);
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+/* Текст */
+.growth-text {
+    flex: 2;
+    min-width: 260px;
+}
+
+.growth-text h2 {
+    color: #2563EB;
+    font-size: clamp(22px, 4vw, 32px);
+    margin-bottom: 20px;
+}
+
+.growth-text p {
+    font-size: clamp(14px, 3.5vw, 18px);
+    line-height: 1.6;
+}
+
+/* Телефон */
+@media (max-width: 600px) {
+    .growth-section {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .growth-images {
+        margin-bottom: 20px;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-container">
+    <div class="logo-container">
+        <a href="#" class="logo-link" onclick="showSection('home')">
+            <img src="images/wdw.png" alt="Логотип" class="logo">
+            <h1>Велотренажёр ‑ Тұлпар</h1>
+        </a>
+    </div>
+    <nav>
+        <a href="#" onclick="showSection('home')">Басты бет</a>
+        <a href="#" onclick="showSection('about')">Жоба туралы</a>
+        <a href="#" onclick="showSection('journey')">Біздің жолымыз</a>
+        <a href="#" onclick="showSection('team')">Біз туралы</a>
+        <a href="#" onclick="showSection('contacts')">Байланыс</a>
+    </nav>
+  </div>
+</header>
+
+<section id="home" class="page-section active" style="margin:0; padding:0;">
+    <div class="hero">
+    <h1>
+        Энергия өндіретін велотренажер<br>
+        Тұлпар
+    </h1>
+    <p>«Спортпен айналысып, энергияңды қуатқа айналдыр!»</p>
+</div>
+
+    <!-- Блок с текстом и 3 фото -->
+    <div class="growth-section">
+    <!-- Фото -->
+    <div class="growth-images">
+        <img src="images/3.jpg" alt="Фото 1">
+        <img src="images/4.jpg" alt="Фото 2">
+        <img src="images/5.jpg" alt="Фото 3">
+    </div>
+
+    <!-- Текст -->
+    <div class="growth-text">
+        <h2>Біз қалай дамимыз:</h2>
+        <p>
+            Біз жобамызды дамытып, оны әртүрлі конференциялар мен байқауларда таныстырамыз.
+            Жаңа байланыстар іздеп, прототипті жетілдіреміз және нақты жұмыс істейтін
+            велотренажерді жасауға жоспарлаймыз.
+        </p>
+    </div>
+</div>
+
+    </div>
+
+    <!-- Блок "Наша работа" с таблицей -->
+<div style="background-color:#D1FAE5; padding:70px 20px; display:flex; flex-direction:column; gap:60px;">
+    <div class="table-container">
+        <table>
+            <tr>
+                <td>
+                    <h2>Біздің жұмысымыз</h2>
+                    <p>
+                        Біз бір уақытта спортпен айналысып, энергияны электр қуатына айналдырамыз.<br>
+                        <strong>1% – 1 минут</strong>
+                    </p>
+                </td>
+                <td>
+                    <div class="img-wrapper">
+                        <img src="images/6.jpg" alt="1% – 1 минут">
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="img-wrapper">
+                        <img src="images/8.jpg" alt="5,12 Вольт">
+                    </div>
+                </td>
+                <td>
+                    <h2>Электр қуаты</h2>
+                    <p>
+                        Генератор тұрақты түрде <strong>5,12 Вольт</strong> кернеу өндіреді.
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <h2>Қол жеткізілген нәтиже</h2>
+                    <p>
+                        Жұмыс істейтін прототип құрастырылып, энергия өндіру мен зарядтау процесі тәжірибе жүзінде дәлелденді.
+                    </p>
+                </td>
+                <td>
+                    <div class="img-wrapper">
+                        <img src="images/7.jpg" alt="Толық қуат">
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+    </div>
+
+    <!-- Блок "Как это работает?" -->
+ <div style="
+    background-color:#60A5FA; 
+    color:#fff; 
+    padding:clamp(20px, 8vw, 60px) 20px; 
+    width:100%; 
+    box-sizing:border-box; /* важно, чтобы padding не ломал ширину */
+">
+    <div style="
+        max-width:1100px; 
+        margin:0 auto; 
+        display:flex; 
+        flex-wrap:wrap; 
+        gap:20px; 
+        align-items:center; 
+        box-sizing:border-box;
+    ">
+        
+        <div style="flex:1; min-width:260px; box-sizing:border-box;">
+            <img src="images/9.jpg" alt="Жұмыс процесі"
+                 style="width:100%; max-width:100%; height:auto; border-radius:16px; display:block;">
+        </div>
+
+        <div style="flex:1; min-width:260px; box-sizing:border-box;">
+            <h2 style="
+                font-size:clamp(20px, 4vw, 32px);
+                margin-bottom:15px;
+                line-height:1.3;
+            ">
+                Бұл қалай жұмыс істейді?
+            </h2>
+
+            <p style="
+                font-size:clamp(14px, 2.5vw, 18px);
+                line-height:1.7;
+                margin-bottom:10px;
+            ">
+                Біз педальды айналдыру арқылы энергия өндіреміз. Мотордан шыққан энергия
+                контроллер арқылы өтеді, аккумуляторды зарядтайды, ал аккумулятор өз кезегінде
+                телефон мен басқа гаджеттерді зарядтап отырады.
+            </p>
+
+            <p style="
+                font-size:clamp(13px, 2.3vw, 16px);
+                line-height:1.6;
+            ">
+                Бұл процесс спортпен айналысу мен энергияны өндіруді бір уақытта қамтамасыз етеді.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+
+    <!-- Блок с ценой и QR -->
+    <div class="price-section">
+    <div class="price-content">
+        <h2>Бағасы</h2>
+        <p>
+            Біз – өз жобамызда ең алдымен нәтиже мен тиімділікке мән беретін командамыз.
+            Жасалған тренажердің сапасы, энергияны тиімді өндіруі және қолданушылардың
+            қанағаттануы – біздің басты мақсатымыз.
+        </p>
+
+        <div class="price-table-wrapper">
+            <table>
+                <tr>
+                    <td><strong>Тренажер:</strong><br>1 000 000 ₸</td>
+                    <td><strong>QR код:</strong><br>5 минут – 20 ₸</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section id="about" class="page-section">
+    <h3 style="font-size: 48px; text-align: left;">Жоба туралы</h3>
+    <p>Біздің жоба — инновациялық велотренажёр, ол қолданушының физикалық белсенділігін электр энергиясына айналдырады. Жаттығу кезінде аяқпен шығарылған энергия жинақталып, телефондар, планшеттер және басқа да кішігірім құрылғыларды зарядтау үшін қолданылады.<br>
+   Жоба спорттық белсенділікті, экологиялық тазалықты және технологияларды практикалық қолдануды біріктіреді. Ол адамдарға энергияның құндылығын түсінуге көмектеседі, физикалық белсенділікті ынталандырады және күнделікті өмірде баламалы энергия көздерін қалай пайдалануға болатынын көрсетеді.</p>
+
+    <h3>Қолданудың артықшылықтары</h3>
+    <div class="table-container">
+        <table>
+            <tr><th>Артықшылық</th><th>Сипаттама</th></tr>
+            <tr><td>Энергия үнемдеу</td><td>Жаттығу барысында гаджеттерге арналған электр энергиясы алынады.</td></tr>
+            <tr><td>Экологиялық тазалық</td><td>Энергияны қоршаған ортаға зиян келтірмей алу.</td></tr>
+            <tr><td>Денсаулық және белсенділік</td><td>Тұрақты жаттығулар физикалық жағдайды жақсартады.</td></tr>
+            <tr><td>Білімдік мәні</td><td>Энергия генерациясының принциптерін көрнекі түсінуге мүмкіндік береді.</td></tr>
+            <tr><td>Автономия</td><td>Құрылғыларды электр энергиясы жоқ жерде де зарядтауға болады.</td></tr>
+        </table>
+    </div>
+
+    <h3>Қайда орнатуға болады</h3>
+    <div class="features">
+        <div class="feature"><h4>Үйде</h4><p>Жеке спортзалдарда немесе пәтерлерде жаттығу жасап, гаджеттерді зарядтау үшін.</p></div>
+        <div class="feature"><h4>Оқу орындарында</h4><p>Энергия генерациясының принциптерін көрсету және білім беру жобалары үшін.</p></div>
+        <div class="feature"><h4>Офистер мен коворкингтерде</h4><p>Қызметкерлерді физикалық белсенділікке ынталандыру және экологиялық энергия көзі ретінде пайдалану.</p></div>
+        <div class="feature"><h4>Фитнес‑орталықтарда</h4><p>Қосымша энергия көзі және инновациялық залдардың элементі ретінде.</p></div>
+
+<div class="feature"><h4>Парктарда</h4><p>Қоғамдық орындарда адамдарға қозғалыс жасау және гаджеттерін зарядтау мүмкіндігі беру.</p></div>
+    <div class="feature"><h4>Ауылдық мекемелерде</h4><p>Қалалық желіге қосылмаған жерлерде энергия генерациясын көрсету және пайдалану.</p></div>
+    <div class="feature"><h4>Туристік орындарда</h4><p>Туристерге физикалық белсенділікті ынталандыру және гаджеттерін зарядтау мүмкіндігін ұсыну.</p></div>
+</div>
+</section>
+<section id="journey" class="page-section">
+    <h3 style="margin-bottom: 20px; font-size: 28px; color: #1E3A8A;">Біздің жолымыз</h3>
+    <p style="margin-bottom: 30px;">Жобаның даму тарихы: идеядан бастап нақты өнімге дейінгі барлық кезеңдер.</p>
+
+    <div class="table-container" style="overflow-x:auto;">
+        <table style="width:100%; border-collapse: collapse; background-color:#E0F2FE; font-size:16px;">
+            <tr style="background-color:#93C5FD; color:#fff;">
+                <th style="padding:12px; width:70%; text-align:left;">Даму кезеңі</th>
+                <th style="padding:12px; width:30%; text-align:center;">Сурет</th>
+            </tr>
+            <tr>
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>1) Идея</strong><br>
+                    Жоба идеясы Ұлыбритания тәжірибесінен шабыт алып пайда болды. Әлемде көптеген парк және қоғамдық орындарда орнатылған велотренажерлар бар, олар «Экопарктер» деп аталады. Соларды зерттей отырып, біз мини‑велотренажер жасауға шешім қабылдадық, ол пайдаланушының физикалық белсенділігін электр энергиясына айналдырады.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/53.jpg" alt="Идея" class="journey-img">
+                </td>
+            </tr>
+            <tr style="background-color:#DBEAFE;">
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>2) Прототип</strong><br>
+                    Алғашқы қадам ретінде қолмен айналдыруға арналған мини‑велотренажер прототипін жасадық. Ол қарапайым құралдардан тұрды: генератор ретінде шуруповерті қолданылды. Бұл прототип энергияның шығу принципін нақты көрсетуге мүмкіндік берді және оны пайдалану оңай болды.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/52.jpg" alt="Прототип" class="journey-img">
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>3) Республика конкурсы</strong><br>
+                    Мини‑велотренажерді жасап, біз «Индустрия 4.0 – Креативный студент» республикалық байқауына қатыстық. 2024 жылы Түркістандағы Қожа Ахмет Ясау университетінде ұйымдастырылған байқауда «Креативті ғылыми жоба» номинациясын алдық. Бұл тәжірибе жобамыздың ғылыми және шығармашылық әлеуетін дәлелдеді.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/51.jpg" alt="Конкурс" class="journey-img">
+                </td>
+            </tr>
+            <tr style="background-color:#DBEAFE;">
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>4) Старт ап жобалары</strong><br>
+                    2024 жылдың желтоқсанында жобамызды нақты іске асыру үшін Көкшетау университетіндегі стартап жобаларына қатыстық. Университет бізге қаржылық қолдау көрсетті, бұл нақты құрылғыны жасауға мүмкіндік берді. Сондай-ақ, жобаны кеңейту жолдарын талқыладық.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/57.jpg" alt="Старт ап" class="journey-img">
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>5) Материалдарды сатып алу және жинау</strong><br>
+                    Жобаны нақты іске асыру үшін қажетті құралдар мен материалдарды жинадық. Мини‑велотренажердің нақты модельін жасау үшін компоненттерді таңдау, өлшемдеу және жинау жұмыстары жүргізілді.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/54.jpg" alt="Материалдар" class="journey-img">
+                </td>
+            </tr>
+            <tr style="background-color:#DBEAFE;">
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>6) Демо өнім</strong><br>
+                    Бір жылдан кейін біз жылдық өнімді сынақтан өткізіп, оны демонстрацияладық. Бұл кезеңде тренажердің функционалдығы, энергия генерациясы және гаджеттерді зарядтау мүмкіндігі толық тексерілді.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/58.jpg" alt="Демо" class="journey-img">
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:12px; vertical-align:top;">
+                    <strong>7) Болашақ даму</strong><br>
+                    Жобаны әрі қарай дамыту, жаңа серіктестік байланыстар орнату және оны парктерде, ауылдық мекемелерде, туристік аймақтарда қолдану мүмкіндіктерін зерттеу. Сонымен қатар, жобаны коммерциялық және әлеуметтік тұрғыда кеңейту жоспары жасалуда.
+                </td>
+                <td style="padding:12px; vertical-align:top; text-align:center;">
+                    <img src="images/55.jpg" alt="Болашақ даму" class="journey-img">
+                </td>
+            </tr>
+        </table>
+    </div>
+</section>
+
+<section id="team" class="page-section">
+    <h3 style="margin-bottom: 20px; font-size: 28px; color: #1E3A8A;">Біз туралы</h3>
+<p style="margin-bottom: 30px; font-size:20px; color:#1E3A8A;">
+Біздің жоба Шокан Уәлиханов атындағы университеттің қолдауымен жүзеге асырылуда. Университеттің ғылыми және практикалық базасы жобаны дамытуға мүмкіндік беріп, студенттер мен мамандар үшін инновациялық тәжірибе алаңын ұсынады.
+</p>
+
+
+    <div class="team-container" style="display:flex; flex-wrap:wrap; gap:30px; justify-content:center;">
+        <!-- 1-ші қатысушы -->
+        <div class="team-member" style="background:#E0F2FE; border-radius:10px; padding:20px; max-width:250px; display:flex; flex-direction:column; align-items:center;">
+            <div class="photo-container" style="width:200px; height:200px; overflow:hidden; border-radius:10px; margin-bottom:12px;">
+                <img src="images/67.jpg" alt="Нургуль Шуюшбаева" style="width:100%; height:100%; object-fit:cover; transition: transform 0.3s ease;">
+            </div>
+            <h4 style="margin:5px 0; font-size:18px; color:#1E3A8A;">Шуюшбаева Нургуль Найзабековна</h4>
+            <p style="font-size:14px; text-align:center;">
+                Start Up жобасының ғылыми жетекшісі және ұйымдастырушысы.<br>
+                Көкшетау университеті Ш. Уәлиханов атындағы, Математика, физика және информатика кафедрасының профессоры, PhD.
+            </p>
+        </div>
+
+        <!-- 2-ші қатысушы -->
+        <div class="team-member" style="background:#E0F2FE; border-radius:10px; padding:20px; max-width:250px; display:flex; flex-direction:column; align-items:center;">
+            <div class="photo-container" style="width:200px; height:200px; overflow:hidden; border-radius:10px; margin-bottom:12px;">
+                <img src="images/68.jpg" alt="Салтанат Айтбекова" style="width:100%; height:100%; object-fit:cover; transition: transform 0.3s ease;">
+            </div>
+            <h4 style="margin:5px 0; font-size:18px; color:#1E3A8A;">Айтбекова Салтанат Садибековна</h4>
+            <p style="font-size:14px; text-align:center;">
+                 Start Up Жобаның инженері.<br>
+               Көкшетау университеті Ш. Уәлиханов атындағы, 4 курс, ББ Физика және информатика.
+            </p>
+        </div>
+
+        <!-- 3-ші қатысушы -->
+        <div class="team-member" style="background:#E0F2FE; border-radius:10px; padding:20px; max-width:250px; display:flex; flex-direction:column; align-items:center;">
+            <div class="photo-container" style="width:200px; height:200px; overflow:hidden; border-radius:10px; margin-bottom:12px;">
+                <img src="images/66.jpg" alt="Асылтас Қаппасова" style="width:100%; height:100%; object-fit:cover; transition: transform 0.3s ease;">
+            </div>
+            <h4 style="margin:5px 0; font-size:18px; color:#1E3A8A;">Қаппасова Асылтас Жаңалыққызы</h4>
+            <p style="font-size:14px; text-align:center;">
+                 Start Up Жобаның спикері.<br>
+              Көкшетау университеті Ш. Уәлиханов атындағы, 4 курс, ББ Физика және информатика.
+            </p>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Hover эффекті: фото ұлғаяды */
+.photo-container img {
+    transition: transform 0.3s ease;
+}
+.photo-container img:hover {
+    transform: scale(1.05);
+}
+
+/* Адаптивті дизайн */
+@media (max-width: 768px) {
+    .team-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    .team-member {
+        max-width: 90%;
+    }
+    .photo-container {
+        width: 100%;
+        height: auto;
+    }
+}
+</style>
+
+
+<section id="contacts" class="page-section" style="padding:60px 20px;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; max-width:1100px; margin:0 auto; gap:30px;">
+        <!-- Левая часть -->
+        <div style="flex:1 1 300px; min-width:280px;">
+            <h3 style="font-size:28px; color:#1E3A8A; margin-bottom:20px;">Байланыс</h3>
+            <p style="font-size:16px; line-height:1.6;">
+                Жоба бойынша сұрақтар немесе ұсыныстар үшін бізге хабарласыңыз:
+            </p>
+        </div>
+
+        <!-- Правая часть - таблица контактов -->
+        <div style="flex:1 1 300px; min-width:280px; overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; background-color:#E0F2FE; text-align:left; font-size:16px;">
+              
+                <tr>
+                    <td style="padding:12px; font-weight:bold;">Адрес</td>
+                    <td style="padding:12px;">Акмолинская область, г. Кокшетау, ул.Абая,76</td>
+                </tr>
+                <tr style="background-color:#DBEAFE;">
+                    <td style="padding:12px; font-weight:bold;">Телефон</td>
+                    <td style="padding:12px;">+77011776558</td>
+                </tr>
+                <tr>
+                    <td style="padding:12px; font-weight:bold;">Email</td>
+                    <td style="padding:12px;"><a href="mailto:saltanat2004.kz@mail.com" style="color:#1E3A8A; text-decoration:none;">saltanat2004.kz@mail.com</a></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Ссылка на 2ГИС -->
+    <div style="text-align:center; margin-top:30px;">
+        <a href="https://2gis.kz/kokshetau/geo/70000001033480776/69.371368,53.283013/" target="_blank" style="font-size:18px; color:#1E3A8A; text-decoration:underline;">
+            Біздің мекенжайымызды 2ГИС картада көру
+        </a>
+    </div>
+</section>
+
+<style>
+@media (max-width: 768px){
+    #contacts div[style*="display:flex"]{
+        flex-direction:column;
+        align-items:center;
+    }
+    #contacts table{
+        width:100%;
+    }
+}
+</style>
+
+<footer><p>&copy; 2026 Велотренажёр ‑Тұлпар. Барлық құқықтар қорғалған.</p></footer>
+
+<script>
+function showSection(id){
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+}
+</script>
+
+</body>
+</html>
